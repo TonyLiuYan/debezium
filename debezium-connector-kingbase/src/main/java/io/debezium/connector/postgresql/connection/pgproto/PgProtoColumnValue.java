@@ -17,11 +17,15 @@ import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 
-import org.postgresql.geometric.PGpoint;
-import org.postgresql.jdbc.PgArray;
-import org.postgresql.util.PGmoney;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+// import org.postgresql.geometric.PGpoint;
+// import org.postgresql.jdbc.PgArray;
+// import org.postgresql.util.PGmoney;
+import com.kingbase8.geometric.KBpoint;
+import com.kingbase8.jdbc.KbArray;
+import com.kingbase8.util.KBmoney;
 
 import io.debezium.connector.postgresql.PgOid;
 import io.debezium.connector.postgresql.PostgresStreamingChangeEventSource.PgConnectionSupplier;
@@ -243,18 +247,18 @@ public class PgProtoColumnValue extends AbstractColumnValue<PgProto.DatumMessage
     }
 
     @Override
-    public PGmoney asMoney() {
+    public KBmoney asMoney() {
         if (value.hasDatumInt64()) {
-            return new PGmoney(value.getDatumInt64() / 100.0);
+            return new KBmoney(value.getDatumInt64() / 100.0);
         }
         return super.asMoney();
     }
 
     @Override
-    public PGpoint asPoint() {
+    public KBpoint asPoint() {
         if (value.hasDatumPoint()) {
             PgProto.Point datumPoint = value.getDatumPoint();
-            return new PGpoint(datumPoint.getX(), datumPoint.getY());
+            return new KBpoint(datumPoint.getX(), datumPoint.getY());
         }
         else if (value.hasDatumBytes()) {
             return super.asPoint();
@@ -327,7 +331,7 @@ public class PgProtoColumnValue extends AbstractColumnValue<PgProto.DatumMessage
                 return null;
             }
             String dataString = new String(data, Charset.forName("UTF-8"));
-            PgArray arrayData = new PgArray(connection.get(), (int) value.getColumnType(), dataString);
+            KbArray arrayData = new KbArray(connection.get(), (int) value.getColumnType(), dataString);
             Object deserializedArray = arrayData.getArray();
             return Arrays.asList((Object[]) deserializedArray);
         }

@@ -7,7 +7,8 @@ package io.debezium.connector.postgresql.connection;
 
 import java.nio.ByteBuffer;
 
-import org.postgresql.replication.LogSequenceNumber;
+// import org.postgresql.replication.LogSequenceNumber;
+import com.kingbase8.replication.LogSequenceNumber;
 
 /**
  * Abstraction of PostgreSQL log sequence number, adapted from

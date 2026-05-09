@@ -19,14 +19,21 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 
 import org.apache.kafka.connect.errors.ConnectException;
-import org.postgresql.core.BaseConnection;
-import org.postgresql.jdbc.PgConnection;
-import org.postgresql.jdbc.TimestampUtils;
-import org.postgresql.replication.LogSequenceNumber;
-import org.postgresql.util.PGmoney;
-import org.postgresql.util.PSQLState;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+// import org.postgresql.core.BaseConnection;
+// import org.postgresql.jdbc.PgConnection;
+// import org.postgresql.jdbc.TimestampUtils;
+// import org.postgresql.replication.LogSequenceNumber;
+// import org.postgresql.util.PGmoney;
+// import org.postgresql.util.PSQLState;
+import com.kingbase8.core.BaseConnection;
+import com.kingbase8.jdbc.KbConnection;
+import com.kingbase8.jdbc.TimestampUtils;
+import com.kingbase8.replication.LogSequenceNumber;
+import com.kingbase8.util.KBmoney;
+import com.kingbase8.util.KSQLState;
 
 import io.debezium.DebeziumException;
 import io.debezium.annotation.VisibleForTesting;
@@ -66,10 +73,10 @@ public class PostgresConnection extends JdbcConnection {
 
     private static Logger LOGGER = LoggerFactory.getLogger(PostgresConnection.class);
 
-    private static final String URL_PATTERN = "jdbc:postgresql://${" + JdbcConfiguration.HOSTNAME + "}:${"
+    private static final String URL_PATTERN = "jdbc:kingbase8://${" + JdbcConfiguration.HOSTNAME + "}:${"
             + JdbcConfiguration.PORT + "}/${" + JdbcConfiguration.DATABASE + "}";
     protected static final ConnectionFactory FACTORY = JdbcConnection.patternBasedFactory(URL_PATTERN,
-            org.postgresql.Driver.class.getName(),
+            com.kingbase8.Driver.class.getName(),
             PostgresConnection.class.getClassLoader(), JdbcConfiguration.PORT.withDefault(PostgresConnectorConfig.PORT.defaultValueAsString()));
 
     /**
@@ -355,7 +362,7 @@ public class PostgresConnection extends JdbcConnection {
             }
             catch (SQLException e) {
                 // slot is active
-                if (PSQLState.OBJECT_IN_USE.getState().equals(e.getSQLState())) {
+                if (KSQLState.OBJECT_IN_USE.getState().equals(e.getSQLState())) {
                     if (i < ATTEMPTS - 1) {
                         LOGGER.debug("Cannot drop replication slot '{}' because it's still in use", slotName);
                     }
@@ -364,7 +371,7 @@ public class PostgresConnection extends JdbcConnection {
                         return false;
                     }
                 }
-                else if (PSQLState.UNDEFINED_OBJECT.getState().equals(e.getSQLState())) {
+                else if (KSQLState.UNDEFINED_OBJECT.getState().equals(e.getSQLState())) {
                     LOGGER.debug("Replication slot {} has already been dropped", slotName);
                     return false;
                 }
@@ -395,7 +402,7 @@ public class PostgresConnection extends JdbcConnection {
             return true;
         }
         catch (SQLException e) {
-            if (PSQLState.UNDEFINED_OBJECT.getState().equals(e.getSQLState())) {
+            if (KSQLState.UNDEFINED_OBJECT.getState().equals(e.getSQLState())) {
                 LOGGER.debug("Publication {} has already been dropped", publicationName);
             }
             else {
@@ -492,7 +499,7 @@ public class PostgresConnection extends JdbcConnection {
 
     public TimestampUtils getTimestampUtils() {
         try {
-            return ((PgConnection) this.connection()).getTimestampUtils();
+            return ((KbConnection) this.connection()).getTimestampUtils();
         }
         catch (SQLException e) {
             throw new DebeziumException("Couldn't get timestamp utils from underlying connection", e);
@@ -630,9 +637,9 @@ public class PostgresConnection extends JdbcConnection {
                     if (sMoney.startsWith("-")) {
                         // PGmoney expects negative values to be provided in the format of "($XXXXX.YY)"
                         final String negativeMoney = "(" + sMoney.substring(1) + ")";
-                        return new PGmoney(negativeMoney).val;
+                        return new KBmoney(negativeMoney).value;
                     }
-                    return new PGmoney(sMoney).val;
+                    return new KBmoney(sMoney).value;
                 case PgOid.BIT:
                     return rs.getString(columnIndex);
                 case PgOid.NUMERIC:

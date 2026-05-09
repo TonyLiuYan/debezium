@@ -13,13 +13,20 @@ import java.time.OffsetTime;
 import java.util.List;
 import java.util.OptionalLong;
 
-import org.postgresql.geometric.PGbox;
-import org.postgresql.geometric.PGcircle;
-import org.postgresql.geometric.PGline;
-import org.postgresql.geometric.PGpath;
-import org.postgresql.geometric.PGpoint;
-import org.postgresql.geometric.PGpolygon;
-import org.postgresql.util.PGmoney;
+// import org.postgresql.geometric.PGbox;
+// import org.postgresql.geometric.PGcircle;
+// import org.postgresql.geometric.PGline;
+// import org.postgresql.geometric.PGpath;
+// import org.postgresql.geometric.PGpoint;
+// import org.postgresql.geometric.PGpolygon;
+// import org.postgresql.util.PGmoney;
+import com.kingbase8.geometric.KBbox;
+import com.kingbase8.geometric.KBcircle;
+import com.kingbase8.geometric.KBline;
+import com.kingbase8.geometric.KBpath;
+import com.kingbase8.geometric.KBpoint;
+import com.kingbase8.geometric.KBpolygon;
+import com.kingbase8.util.KBmoney;
 
 import io.debezium.connector.postgresql.PostgresStreamingChangeEventSource;
 import io.debezium.connector.postgresql.PostgresStreamingChangeEventSource.PgConnectionSupplier;
@@ -113,23 +120,23 @@ public interface ReplicationMessage {
 
         byte[] asByteArray();
 
-        PGbox asBox();
+        KBbox asBox();
 
-        PGcircle asCircle();
+        KBcircle asCircle();
 
         Object asInterval();
 
-        PGline asLine();
+        KBline asLine();
 
         Object asLseg();
 
-        PGmoney asMoney();
+        KBmoney asMoney();
 
-        PGpath asPath();
+        KBpath asPath();
 
-        PGpoint asPoint();
+        KBpoint asPoint();
 
-        PGpolygon asPolygon();
+        KBpolygon asPolygon();
 
         boolean isArray(PostgresType type);
 

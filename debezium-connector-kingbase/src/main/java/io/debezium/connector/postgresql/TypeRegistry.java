@@ -19,11 +19,14 @@ import java.util.Map;
 import java.util.Set;
 
 import org.apache.kafka.connect.errors.ConnectException;
-import org.postgresql.core.BaseConnection;
-import org.postgresql.core.TypeInfo;
-import org.postgresql.jdbc.PgDatabaseMetaData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+// import org.postgresql.core.BaseConnection;
+// import org.postgresql.core.TypeInfo;
+// import org.postgresql.jdbc.PgDatabaseMetaData;
+import com.kingbase8.core.BaseConnection;
+import com.kingbase8.core.TypeInfo;
 
 import io.debezium.DebeziumException;
 import io.debezium.annotation.Immutable;
@@ -437,7 +440,7 @@ public class TypeRegistry {
 
         private SqlTypeMapper(PostgresConnection connection) throws SQLException {
             this.connection = connection;
-            this.preloadedSqlTypes = Collect.unmodifiableSet(getTypeInfo(connection).getPGTypeNamesWithSQLTypes());
+            this.preloadedSqlTypes = Collect.unmodifiableSet(getTypeInfo(connection).getKBTypeNamesWithSQLTypes());
             this.sqlTypesByPgTypeNames = Collections.unmodifiableMap(getSqlTypes(connection));
         }
 

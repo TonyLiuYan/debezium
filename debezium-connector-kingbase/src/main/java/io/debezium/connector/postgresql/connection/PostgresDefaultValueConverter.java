@@ -22,10 +22,13 @@ import org.apache.kafka.connect.data.Field;
 import org.apache.kafka.connect.data.Schema;
 import org.apache.kafka.connect.data.SchemaBuilder;
 import org.apache.kafka.connect.data.Struct;
-import org.postgresql.jdbc.TimestampUtils;
-import org.postgresql.util.PGInterval;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+// import org.postgresql.jdbc.TimestampUtils;
+// import org.postgresql.util.PGInterval;
+import com.kingbase8.jdbc.TimestampUtils;
+import com.kingbase8.util.KBInterval;
 
 import io.debezium.annotation.ThreadSafe;
 import io.debezium.connector.postgresql.PostgresValueConverter;
@@ -170,7 +173,7 @@ public class PostgresDefaultValueConverter implements DefaultValueConverter {
         result.put("time", (c, v) -> timestampUtils.toLocalTime(extractDefault(v, "00:00")));
         result.put("timestamp", (c, v) -> timestampUtils.toOffsetDateTime(extractDefault(v, "1970-01-01")));
         result.put("timestamptz", (c, v) -> timestampUtils.toOffsetDateTime(extractDefault(v, "1970-01-01")).atZoneSameInstant(ZoneOffset.UTC));
-        result.put("interval", (c, v) -> new PGInterval(extractDefault(v, "epoch")));
+        result.put("interval", (c, v) -> new KBInterval(extractDefault(v, "epoch")));
 
         // Other data types, such as box, bytea, and more are not handled.
         return result;

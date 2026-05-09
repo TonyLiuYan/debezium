@@ -41,15 +41,21 @@ import org.apache.kafka.connect.data.Field;
 import org.apache.kafka.connect.data.Schema;
 import org.apache.kafka.connect.data.SchemaBuilder;
 import org.apache.kafka.connect.errors.ConnectException;
-import org.postgresql.PGStatement;
-import org.postgresql.geometric.PGpoint;
-import org.postgresql.jdbc.PgArray;
-import org.postgresql.util.HStoreConverter;
-import org.postgresql.util.PGInterval;
-import org.postgresql.util.PGobject;
 
 import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonGenerator;
+// import org.postgresql.PGStatement;
+// import org.postgresql.geometric.PGpoint;
+// import org.postgresql.jdbc.PgArray;
+// import org.postgresql.util.HStoreConverter;
+// import org.postgresql.util.PGInterval;
+// import org.postgresql.util.PGobject;
+import com.kingbase8.KBStatement;
+import com.kingbase8.geometric.KBpoint;
+import com.kingbase8.jdbc.KbArray;
+import com.kingbase8.util.HStoreConverter;
+import com.kingbase8.util.KBInterval;
+import com.kingbase8.util.KBobject;
 
 import io.debezium.config.CommonConnectorConfig.BinaryHandlingMode;
 import io.debezium.connector.postgresql.PostgresConnectorConfig.HStoreHandlingMode;
@@ -89,19 +95,19 @@ import io.debezium.util.Strings;
  */
 public class PostgresValueConverter extends JdbcValueConverters {
 
-    public static final Date POSITIVE_INFINITY_DATE = new Date(PGStatement.DATE_POSITIVE_INFINITY);
-    public static final Timestamp POSITIVE_INFINITY_TIMESTAMP = new Timestamp(PGStatement.DATE_POSITIVE_INFINITY);
-    public static final Instant POSITIVE_INFINITY_INSTANT = Conversions.toInstantFromMicros(PGStatement.DATE_POSITIVE_INFINITY);
+    public static final Date POSITIVE_INFINITY_DATE = new Date(KBStatement.DATE_POSITIVE_INFINITY);
+    public static final Timestamp POSITIVE_INFINITY_TIMESTAMP = new Timestamp(KBStatement.DATE_POSITIVE_INFINITY);
+    public static final Instant POSITIVE_INFINITY_INSTANT = Conversions.toInstantFromMicros(KBStatement.DATE_POSITIVE_INFINITY);
     public static final LocalDateTime POSITIVE_INFINITY_LOCAL_DATE_TIME = LocalDateTime.ofInstant(POSITIVE_INFINITY_INSTANT, ZoneOffset.UTC);
-    public static final OffsetDateTime POSITIVE_INFINITY_OFFSET_DATE_TIME = OffsetDateTime.ofInstant(Conversions.toInstantFromMillis(PGStatement.DATE_POSITIVE_INFINITY),
+    public static final OffsetDateTime POSITIVE_INFINITY_OFFSET_DATE_TIME = OffsetDateTime.ofInstant(Conversions.toInstantFromMillis(KBStatement.DATE_POSITIVE_INFINITY),
             ZoneOffset.UTC);
     public static final LocalDate POSITIVE_INFINITY_LOCAL_DATE = LocalDate.parse("-5877611-06-21");
 
-    public static final Date NEGATIVE_INFINITY_DATE = new Date(PGStatement.DATE_NEGATIVE_INFINITY);
-    public static final Timestamp NEGATIVE_INFINITY_TIMESTAMP = new Timestamp(PGStatement.DATE_NEGATIVE_INFINITY);
-    public static final Instant NEGATIVE_INFINITY_INSTANT = Conversions.toInstantFromMicros(PGStatement.DATE_NEGATIVE_INFINITY);
+    public static final Date NEGATIVE_INFINITY_DATE = new Date(KBStatement.DATE_NEGATIVE_INFINITY);
+    public static final Timestamp NEGATIVE_INFINITY_TIMESTAMP = new Timestamp(KBStatement.DATE_NEGATIVE_INFINITY);
+    public static final Instant NEGATIVE_INFINITY_INSTANT = Conversions.toInstantFromMicros(KBStatement.DATE_NEGATIVE_INFINITY);
     public static final LocalDateTime NEGATIVE_INFINITY_LOCAL_DATE_TIME = LocalDateTime.ofInstant(NEGATIVE_INFINITY_INSTANT, ZoneOffset.UTC);
-    public static final OffsetDateTime NEGATIVE_INFINITY_OFFSET_DATE_TIME = OffsetDateTime.ofInstant(Conversions.toInstantFromMillis(PGStatement.DATE_NEGATIVE_INFINITY),
+    public static final OffsetDateTime NEGATIVE_INFINITY_OFFSET_DATE_TIME = OffsetDateTime.ofInstant(Conversions.toInstantFromMillis(KBStatement.DATE_NEGATIVE_INFINITY),
             ZoneOffset.UTC);
     public static final LocalDate NEGATIVE_INFINITY_LOCAL_DATE = LocalDate.parse("-5877611-06-22");
 
@@ -637,7 +643,7 @@ public class PostgresValueConverter extends JdbcValueConverters {
             if (data instanceof String) {
                 r.deliver(data);
             }
-            else if (data instanceof PGobject) {
+            else if (data instanceof KBobject) {
                 r.deliver(data.toString());
             }
         });
@@ -660,8 +666,8 @@ public class PostgresValueConverter extends JdbcValueConverters {
                 }
                 r.deliver(ltrees);
             }
-            else if (data instanceof PgArray) {
-                PgArray pgArray = (PgArray) data;
+            else if (data instanceof KbArray) {
+                KbArray pgArray = (KbArray) data;
                 try {
                     Object[] array = (Object[]) pgArray.getArray();
                     List<String> ltrees = new ArrayList<>(array.length);
@@ -685,7 +691,7 @@ public class PostgresValueConverter extends JdbcValueConverters {
             else if (data instanceof byte[]) {
                 r.deliver(HStoreConverter.fromString(asHstoreString((byte[]) data)));
             }
-            else if (data instanceof PGobject) {
+            else if (data instanceof KBobject) {
                 r.deliver(HStoreConverter.fromString(data.toString()));
             }
         });
@@ -710,7 +716,7 @@ public class PostgresValueConverter extends JdbcValueConverters {
             else if (data instanceof byte[]) {
                 r.deliver(changePlainStringRepresentationToJsonStringRepresentation(asHstoreString((byte[]) data)));
             }
-            else if (data instanceof PGobject) {
+            else if (data instanceof KBobject) {
                 r.deliver(changePlainStringRepresentationToJsonStringRepresentation(data.toString()));
             }
             else if (data instanceof java.util.HashMap) {
@@ -756,9 +762,9 @@ public class PostgresValueConverter extends JdbcValueConverters {
 
     @Override
     protected Object convertBits(Column column, Field fieldDefn, Object data, int numBytes) {
-        if (data instanceof PGobject) {
+        if (data instanceof KBobject) {
             // returned by the JDBC driver
-            data = ((PGobject) data).getValue();
+            data = ((KBobject) data).getValue();
         }
         if (data instanceof String) {
             String dataStr = (String) data;
@@ -823,8 +829,8 @@ public class PostgresValueConverter extends JdbcValueConverters {
                     r.deliver(micros);
                 }
             }
-            if (data instanceof PGInterval) {
-                final PGInterval interval = (PGInterval) data;
+            if (data instanceof KBInterval) {
+                final KBInterval interval = (KBInterval) data;
                 if (intervalMode == IntervalHandlingMode.STRING) {
                     r.deliver(
                             Interval.toIsoString(
@@ -890,8 +896,8 @@ public class PostgresValueConverter extends JdbcValueConverters {
                     PostgisGeometry geom = PostgisGeometry.fromHexEwkb(new String((byte[]) data, "ASCII"));
                     r.deliver(io.debezium.data.geometry.Geometry.createValue(schema, geom.getWkb(), geom.getSrid()));
                 }
-                else if (data instanceof PGobject) {
-                    PGobject pgo = (PGobject) data;
+                else if (data instanceof KBobject) {
+                    KBobject pgo = (KBobject) data;
                     PostgisGeometry geom = PostgisGeometry.fromHexEwkb(pgo.getValue());
                     r.deliver(io.debezium.data.geometry.Geometry.createValue(schema, geom.getWkb(), geom.getSrid()));
                 }
@@ -915,8 +921,8 @@ public class PostgresValueConverter extends JdbcValueConverters {
                     PostgisGeometry geom = PostgisGeometry.fromHexEwkb(new String((byte[]) data, "ASCII"));
                     r.deliver(io.debezium.data.geometry.Geography.createValue(schema, geom.getWkb(), geom.getSrid()));
                 }
-                else if (data instanceof PGobject) {
-                    PGobject pgo = (PGobject) data;
+                else if (data instanceof KBobject) {
+                    KBobject pgo = (KBobject) data;
                     PostgisGeometry geom = PostgisGeometry.fromHexEwkb(pgo.getValue());
                     r.deliver(io.debezium.data.geometry.Geography.createValue(schema, geom.getWkb(), geom.getSrid()));
                 }
@@ -939,8 +945,8 @@ public class PostgresValueConverter extends JdbcValueConverters {
             else if (data instanceof String) {
                 r.deliver(data);
             }
-            else if (data instanceof PGobject) {
-                r.deliver(((PGobject) data).getValue());
+            else if (data instanceof KBobject) {
+                r.deliver(((KBobject) data).getValue());
             }
         });
     }
@@ -956,14 +962,14 @@ public class PostgresValueConverter extends JdbcValueConverters {
     protected Object convertPoint(Column column, Field fieldDefn, Object data) {
         return convertValue(column, fieldDefn, data, Point.createValue(fieldDefn.schema(), 0, 0), (r) -> {
             final Schema schema = fieldDefn.schema();
-            if (data instanceof PGpoint) {
-                PGpoint pgPoint = (PGpoint) data;
+            if (data instanceof KBpoint) {
+                KBpoint pgPoint = (KBpoint) data;
                 r.deliver(Point.createValue(schema, pgPoint.x, pgPoint.y));
             }
             else if (data instanceof String) {
                 String dataString = data.toString();
                 try {
-                    PGpoint pgPoint = new PGpoint(dataString);
+                    KBpoint pgPoint = new KBpoint(dataString);
                     r.deliver(Point.createValue(schema, pgPoint.x, pgPoint.y));
                 }
                 catch (SQLException e) {
@@ -984,9 +990,9 @@ public class PostgresValueConverter extends JdbcValueConverters {
                         .map(elementConverter::convert)
                         .collect(Collectors.toList()));
             }
-            else if (data instanceof PgArray) {
+            else if (data instanceof KbArray) {
                 try {
-                    final Object[] values = (Object[]) ((PgArray) data).getArray();
+                    final Object[] values = (Object[]) ((KbArray) data).getArray();
                     final List<Object> converted = new ArrayList<>(values.length);
                     for (Object value : values) {
                         converted.add(elementConverter.convert(resolveArrayValue(value, elementType)));
@@ -1089,20 +1095,20 @@ public class PostgresValueConverter extends JdbcValueConverters {
         if (data == UnchangedToastedReplicationMessageColumn.UNCHANGED_TOAST_VALUE) {
             return toastPlaceholderBinary;
         }
-        if (data instanceof PgArray) {
-            data = ((PgArray) data).toString();
+        if (data instanceof KbArray) {
+            data = ((KbArray) data).toString();
         }
-        return super.convertBinaryToBytes(column, fieldDefn, (data instanceof PGobject) ? ((PGobject) data).getValue() : data);
+        return super.convertBinaryToBytes(column, fieldDefn, (data instanceof KBobject) ? ((KBobject) data).getValue() : data);
     }
 
     @Override
     protected Object convertBinaryToBase64(Column column, Field fieldDefn, Object data) {
-        return super.convertBinaryToBase64(column, fieldDefn, (data instanceof PGobject) ? ((PGobject) data).getValue() : data);
+        return super.convertBinaryToBase64(column, fieldDefn, (data instanceof KBobject) ? ((KBobject) data).getValue() : data);
     }
 
     @Override
     protected Object convertBinaryToHex(Column column, Field fieldDefn, Object data) {
-        return super.convertBinaryToHex(column, fieldDefn, (data instanceof PGobject) ? ((PGobject) data).getValue() : data);
+        return super.convertBinaryToHex(column, fieldDefn, (data instanceof KBobject) ? ((KBobject) data).getValue() : data);
     }
 
     /**

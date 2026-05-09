@@ -28,13 +28,19 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.apache.kafka.connect.errors.ConnectException;
-import org.postgresql.core.BaseConnection;
-import org.postgresql.core.ServerVersion;
-import org.postgresql.replication.PGReplicationStream;
-import org.postgresql.replication.fluent.logical.ChainedLogicalStreamBuilder;
-import org.postgresql.util.PSQLException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+// import org.postgresql.core.BaseConnection;
+// import org.postgresql.core.ServerVersion;
+// import org.postgresql.replication.PGReplicationStream;
+// import org.postgresql.replication.fluent.logical.ChainedLogicalStreamBuilder;
+// import org.postgresql.util.PSQLException;
+import com.kingbase8.core.BaseConnection;
+import com.kingbase8.core.ServerVersion;
+import com.kingbase8.replication.KBReplicationStream;
+import com.kingbase8.replication.fluent.logical.ChainedLogicalStreamBuilder;
+import com.kingbase8.util.KSQLException;
 
 import io.debezium.DebeziumException;
 import io.debezium.connector.postgresql.PostgresConnectorConfig;
@@ -426,7 +432,7 @@ public class PostgresReplicationConnection extends JdbcConnection implements Rep
     }
 
     private ReplicationStream createReplicationStream(final Lsn startLsn, WalPositionLocator walPosition) throws SQLException, InterruptedException {
-        PGReplicationStream s;
+        KBReplicationStream s;
 
         try {
             try {
@@ -436,7 +442,7 @@ public class PostgresReplicationConnection extends JdbcConnection implements Rep
                                 : messageDecoder::optionsWithMetadata);
                 messageDecoder.setContainsMetadata(plugin.forceRds() ? false : true);
             }
-            catch (PSQLException e) {
+            catch (KSQLException e) {
                 LOGGER.debug("Could not register for streaming, retrying without optional options", e);
 
                 // re-init the slot after a failed start of slot, as this
@@ -449,7 +455,7 @@ public class PostgresReplicationConnection extends JdbcConnection implements Rep
                 messageDecoder.setContainsMetadata(plugin.forceRds() ? false : true);
             }
         }
-        catch (PSQLException e) {
+        catch (KSQLException e) {
             if (e.getMessage().matches("(?s)ERROR: option .* is unknown.*")) {
                 // It is possible we are connecting to an old wal2json plug-in
                 LOGGER.warn("Could not register for streaming with metadata in messages, falling back to messages without metadata");
@@ -473,7 +479,7 @@ public class PostgresReplicationConnection extends JdbcConnection implements Rep
             }
         }
 
-        final PGReplicationStream stream = s;
+        final KBReplicationStream stream = s;
 
         return new ReplicationStream() {
 
@@ -594,7 +600,7 @@ public class PostgresReplicationConnection extends JdbcConnection implements Rep
         };
     }
 
-    private PGReplicationStream startPgReplicationStream(final Lsn lsn,
+    private KBReplicationStream startPgReplicationStream(final Lsn lsn,
                                                          BiFunction<ChainedLogicalStreamBuilder, Function<Integer, Boolean>, ChainedLogicalStreamBuilder> configurator)
             throws SQLException {
         assert lsn != null;
@@ -611,7 +617,7 @@ public class PostgresReplicationConnection extends JdbcConnection implements Rep
             streamBuilder.withStatusInterval(toIntExact(statusUpdateInterval.toMillis()), TimeUnit.MILLISECONDS);
         }
 
-        PGReplicationStream stream = streamBuilder.start();
+        KBReplicationStream stream = streamBuilder.start();
 
         // TODO DBZ-508 get rid of this
         // Needed by tests when connections are opened and closed in a fast sequence

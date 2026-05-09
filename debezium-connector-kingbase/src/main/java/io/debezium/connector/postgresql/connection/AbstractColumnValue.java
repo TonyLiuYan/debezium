@@ -13,18 +13,29 @@ import java.time.OffsetTime;
 import java.time.ZoneOffset;
 
 import org.apache.kafka.connect.errors.ConnectException;
-import org.postgresql.geometric.PGbox;
-import org.postgresql.geometric.PGcircle;
-import org.postgresql.geometric.PGline;
-import org.postgresql.geometric.PGlseg;
-import org.postgresql.geometric.PGpath;
-import org.postgresql.geometric.PGpoint;
-import org.postgresql.geometric.PGpolygon;
-import org.postgresql.jdbc.PgArray;
-import org.postgresql.util.PGInterval;
-import org.postgresql.util.PGmoney;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+// import org.postgresql.geometric.PGbox;
+// import org.postgresql.geometric.PGcircle;
+// import org.postgresql.geometric.PGline;
+// import org.postgresql.geometric.PGlseg;
+// import org.postgresql.geometric.PGpath;
+// import org.postgresql.geometric.PGpoint;
+// import org.postgresql.geometric.PGpolygon;
+// import org.postgresql.jdbc.PgArray;
+// import org.postgresql.util.PGInterval;
+// import org.postgresql.util.PGmoney;
+import com.kingbase8.geometric.KBbox;
+import com.kingbase8.geometric.KBcircle;
+import com.kingbase8.geometric.KBline;
+import com.kingbase8.geometric.KBlseg;
+import com.kingbase8.geometric.KBpath;
+import com.kingbase8.geometric.KBpoint;
+import com.kingbase8.geometric.KBpolygon;
+import com.kingbase8.jdbc.KbArray;
+import com.kingbase8.util.KBInterval;
+import com.kingbase8.util.KBmoney;
 
 import io.debezium.connector.postgresql.PostgresStreamingChangeEventSource.PgConnectionSupplier;
 import io.debezium.connector.postgresql.PostgresType;
@@ -82,9 +93,9 @@ public abstract class AbstractColumnValue<T> implements ReplicationMessage.Colum
     }
 
     @Override
-    public PGbox asBox() {
+    public KBbox asBox() {
         try {
-            return new PGbox(asString());
+            return new KBbox(asString());
         }
         catch (final SQLException e) {
             LOGGER.error("Failed to parse point {}, {}", asString(), e);
@@ -93,9 +104,9 @@ public abstract class AbstractColumnValue<T> implements ReplicationMessage.Colum
     }
 
     @Override
-    public PGcircle asCircle() {
+    public KBcircle asCircle() {
         try {
-            return new PGcircle(asString());
+            return new KBcircle(asString());
         }
         catch (final SQLException e) {
             LOGGER.error("Failed to parse circle {}, {}", asString(), e);
@@ -106,7 +117,7 @@ public abstract class AbstractColumnValue<T> implements ReplicationMessage.Colum
     @Override
     public Object asInterval() {
         try {
-            return new PGInterval(asString());
+            return new KBInterval(asString());
         }
         catch (final SQLException e) {
             LOGGER.error("Failed to parse point {}, {}", asString(), e);
@@ -115,9 +126,9 @@ public abstract class AbstractColumnValue<T> implements ReplicationMessage.Colum
     }
 
     @Override
-    public PGline asLine() {
+    public KBline asLine() {
         try {
-            return new PGline(asString());
+            return new KBline(asString());
         }
         catch (final SQLException e) {
             LOGGER.error("Failed to parse point {}, {}", asString(), e);
@@ -126,9 +137,9 @@ public abstract class AbstractColumnValue<T> implements ReplicationMessage.Colum
     }
 
     @Override
-    public PGlseg asLseg() {
+    public KBlseg asLseg() {
         try {
-            return new PGlseg(asString());
+            return new KBlseg(asString());
         }
         catch (final SQLException e) {
             LOGGER.error("Failed to parse point {}, {}", asString(), e);
@@ -137,14 +148,14 @@ public abstract class AbstractColumnValue<T> implements ReplicationMessage.Colum
     }
 
     @Override
-    public PGmoney asMoney() {
+    public KBmoney asMoney() {
         try {
             final String value = asString();
             if (value != null && value.startsWith("-")) {
                 final String negativeMoney = "(" + value.substring(1) + ")";
-                return new PGmoney(negativeMoney);
+                return new KBmoney(negativeMoney);
             }
-            return new PGmoney(asString());
+            return new KBmoney(asString());
         }
         catch (final SQLException e) {
             LOGGER.error("Failed to parse money {}, {}", asString(), e);
@@ -153,9 +164,9 @@ public abstract class AbstractColumnValue<T> implements ReplicationMessage.Colum
     }
 
     @Override
-    public PGpath asPath() {
+    public KBpath asPath() {
         try {
-            return new PGpath(asString());
+            return new KBpath(asString());
         }
         catch (final SQLException e) {
             LOGGER.error("Failed to parse point {}, {}", asString(), e);
@@ -164,9 +175,9 @@ public abstract class AbstractColumnValue<T> implements ReplicationMessage.Colum
     }
 
     @Override
-    public PGpoint asPoint() {
+    public KBpoint asPoint() {
         try {
-            return new PGpoint(asString());
+            return new KBpoint(asString());
         }
         catch (final SQLException e) {
             LOGGER.error("Failed to parse point {}, {}", asString(), e);
@@ -175,9 +186,9 @@ public abstract class AbstractColumnValue<T> implements ReplicationMessage.Colum
     }
 
     @Override
-    public PGpolygon asPolygon() {
+    public KBpolygon asPolygon() {
         try {
-            return new PGpolygon(asString());
+            return new KBpolygon(asString());
         }
         catch (final SQLException e) {
             LOGGER.error("Failed to parse point {}, {}", asString(), e);
@@ -194,7 +205,7 @@ public abstract class AbstractColumnValue<T> implements ReplicationMessage.Colum
     public Object asArray(String columnName, PostgresType type, String fullType, PgConnectionSupplier connection) {
         try {
             final String dataString = asString();
-            return new PgArray(connection.get(), type.getOid(), dataString);
+            return new KbArray(connection.get(), type.getOid(), dataString);
         }
         catch (SQLException e) {
             LOGGER.warn("Unexpected exception trying to process PgArray ({}) column '{}', {}", fullType, columnName, e);

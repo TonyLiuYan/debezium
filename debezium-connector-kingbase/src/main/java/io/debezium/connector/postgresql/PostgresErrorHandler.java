@@ -7,7 +7,8 @@ package io.debezium.connector.postgresql;
 
 import java.util.Set;
 
-import org.postgresql.util.PSQLException;
+// import org.postgresql.util.PSQLException;
+import com.kingbase8.util.KSQLException;
 
 import io.debezium.DebeziumException;
 import io.debezium.annotation.Immutable;
@@ -48,7 +49,7 @@ public class PostgresErrorHandler extends ErrorHandler {
     }
 
     public boolean isRetriablePsqlException(Throwable throwable) {
-        if (throwable != null && throwable instanceof PSQLException && throwable.getMessage() != null) {
+        if (throwable != null && throwable instanceof KSQLException && throwable.getMessage() != null) {
             for (String messageText : RETRIABLE_EXCEPTION_MESSSAGES) {
                 if (throwable.getMessage().contains(messageText)) {
                     return true;

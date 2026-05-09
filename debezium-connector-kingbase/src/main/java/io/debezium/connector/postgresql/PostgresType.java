@@ -8,8 +8,10 @@ package io.debezium.connector.postgresql;
 import java.util.List;
 import java.util.Objects;
 
-import org.postgresql.core.Oid;
-import org.postgresql.core.TypeInfo;
+// import org.postgresql.core.Oid;
+// import org.postgresql.core.TypeInfo;
+import com.kingbase8.core.Oid;
+import com.kingbase8.core.TypeInfo;
 
 /**
  * A class that binds together a PostgresSQL OID, JDBC type id and the string name of the type.
